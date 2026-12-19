@@ -12,6 +12,7 @@ const projects = defineCollection({
     summary: z.string().optional(),
     cover: z.string().optional(),
     gallery: z.array(z.string()).default([]),
+    status: z.enum(['done', 'ongoing', 'planned']).default('done'), // ongoing/planned sit on the future cone
     draft: z.boolean().default(false),
   }),
 });
@@ -27,6 +28,8 @@ const events = defineCollection({
     kind: z.string().optional(),    // performance / installation / workshop
     with: z.string().optional(),
     link: z.string().url().optional(),
+    cover: z.string().optional(),
+    gallery: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
 });

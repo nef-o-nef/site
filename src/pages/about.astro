@@ -1,24 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL;
+const img = (f) => `${base}/images/about/${f}`.replace(/\/{2,}/g, '/');
+
 ---
 
 <Base title="About">
-  <div class="prose">
-    <p>
-      Nefo is a composer and sound artist based in Amsterdam, working with
-      free-reed instruments, wearable sensors, and multichannel electronics.
-    </p>
+  <div class="about">
+    <section class="bio">
+      <h1>Nefo Zhang</h1>
+      <p>
+        Nefo Zhang works in audiovisual and electroacoustic music. Inspired by natural science,
+        atomic phenomena and imagination, nefo explores spectral sound synthesis, spatial acoustics
+        and real-time transformation to open the sonic world as a living presence.
+      </p>
+      <p>
+        Beginning with amateur radio experiments in 2018, nefo seeded an interest in the
+        electromagnetic fields of radio signals. Since 2023, nefo has been playing live electronic
+        music with on-site sound installations, modular synthesizers, live coding, wind instruments,
+        field recordings and multichannel spatial sound composition.
+      </p>
+    </section>
 
-    <h2>Tools</h2>
-    <p>SuperCollider · Max/MSP · Eurorack · sheng · shruti box · self-built sensor rigs</p>
+    <figure class="photo"><img src={img('00.jpg')} alt="Nefo performing with modular synthesizers on a lit stage" loading="lazy" /></figure>
 
-    <h2>Selected exhibitions</h2>
-    <ul>
-      <li>2026 — venue, city</li>
-      <li>2025 — venue, city</li>
-    </ul>
-
-    <h2>Contact</h2>
-    <p><a href="mailto:nefozhang@gmail.com">nefozhang@gmail.com</a></p>
   </div>
 </Base>
+
+<style>
+  .about { max-width: 820px; }
+  .bio h1 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 400; margin: 0 0 24px; letter-spacing: -0.01em; }
+  .bio h1 span { color: var(--dim); }
+  .bio p { font-size: 17px; line-height: 1.65; margin: 0 0 16px; max-width: 66ch; }
+  section { margin-bottom: 48px; }
+  .photo { max-width: 520px; margin: 8px 0 48px; }
+  .photo img { display: block; width: 100%; height: auto; }
+</style>

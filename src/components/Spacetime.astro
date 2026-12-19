@@ -1,5 +1,5 @@
 ---
-// Minkowski diagram as navigation. The vertical axis is time: the cone opens
+// Minkowski diagram as navigation, drawn as an electron cloud. The vertical axis is time: the cone opens
 // downward into finished work and upward into what hasn't happened yet, and
 // works sit on its surface as points. Events are not in here — they have their
 // own drawing, in its own coordinates.
@@ -12,22 +12,24 @@ const { works = [], href = '#index' } = Astro.props;
 
 <section class="spacetime" data-href={href}>
   <canvas id="cone"></canvas>
-  <a class="tag" id="tag" href="#"><b></b><i></i></a>
+  <span class="ring" id="ring"></span>
+  <a class="tag" id="tag" href="#"><b></b></a>
 </section>
 
 <script type="application/json" id="nodes" set:html={JSON.stringify(works)}></script>
 
 <script>
   import * as THREE from 'three';
+  import { ink } from './ink.js';
 
   const canvas = document.getElementById('cone');
   const href = canvas.closest('.spacetime').dataset.href;
   const works = JSON.parse(document.getElementById('nodes').textContent);
-  const tag = document.getElementById('tag');
+  const tag = document.getElementById('tag'), ring = document.getElementById('ring');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TAU = Math.PI * 2;
 
-  const PAPER = 0xffffff, GLOW = 0x4a3ed0, ARC = 0xa8551d, DIM = 0xc4c4cc;
+  const PAPER = 0xffffff, GLOW = 0x4a3ed0, DIM = 0xc4c4cc;
   const H = 9;                                  // cone half-height
 
   let renderer;
@@ -48,54 +50,77 @@ const { works = [], href = '#index' } = Astro.props;
     const line = (geo, color, opacity) =>
       new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
 
-    // --- light cone: rings stacked up and down, plus radial generators ---
-    const coneGeo = (sign) => {
-      const pts = [];
-      for (let k = 1; k <= 9; k++) {
-        const y = sign * (k / 9) * H, r = Math.abs(y) * 0.62;
-        for (let i = 0; i < 96; i++) {
-          const a = (i / 96) * TAU, b = ((i + 1) / 96) * TAU;
-          pts.push(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(b) * r, y, Math.sin(b) * r);
-        }
-      }
-      for (let i = 0; i < 24; i++) {                 // generators from the origin
-        const a = (i / 24) * TAU, r = H * 0.62;
-        pts.push(0, 0, 0, Math.cos(a) * r, sign * H, Math.sin(a) * r);
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-      return g;
-    };
-    root.add(line(coneGeo(1), ARC, 0.34));           // future
-    root.add(line(coneGeo(-1), GLOW, 0.28));         // past
-
-    const ax = new THREE.BufferGeometry();
-    ax.setAttribute('position', new THREE.Float32BufferAttribute(
-      [-7,0,0, 7,0,0, 0,-H,0, 0,H,0, 0,0,-7, 0,0,7], 3));
-    root.add(line(ax, DIM, 1));
+    // --- light cone as an electron cloud: grains scattered around the cone surface,
+    // thicker toward the rims, with a faint haze inside. The GPU turns and jitters them:
+    // future and past spin opposite ways, the narrow waist faster than the rims.
+    const N = 120000, P = new Float32Array(N * 3), S = new Float32Array(N);
+    const gauss = () => Math.random() + Math.random() + Math.random() - 1.5;
+    for (let i = 0; i < N; i++) {
+      const y = (Math.random() < 0.5 ? 1 : -1) * H * Math.sqrt(Math.random()), r0 = Math.abs(y) * 0.62;
+      const r = Math.random() < 0.85 ? r0 + gauss() * (0.06 + 0.1 * Math.abs(y) / H) : r0 * Math.sqrt(Math.random());
+      let a = Math.random() * TAU;
+      // twisted lobes: resample the angle until it lands in a denser streak
+      while (Math.random() > 0.35 + 0.65 * Math.cos(3 * a + y * 0.35) ** 2) a = Math.random() * TAU;
+      P.set([Math.cos(a) * r, y + gauss() * 0.05, Math.sin(a) * r], i * 3);
+      S[i] = Math.random();
+    }
+    const cg = new THREE.BufferGeometry();
+    cg.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    cg.setAttribute('s', new THREE.BufferAttribute(S, 1));
+    const mat = ink(THREE, { size: 1.85 * renderer.getPixelRatio() * 26, cone: true, jitter: 0.035, alpha: 0.28 });
+    root.add(new THREE.Points(cg, mat));
 
     // --- works as points on the cone ---
-    const disc = (() => {
-      const c = document.createElement('canvas'); c.width = c.height = 64;
-      const x = c.getContext('2d'); const g = x.createRadialGradient(32,32,0,32,32,32);
-      g.addColorStop(0,'#000'); g.addColorStop(0.35,'#000'); g.addColorStop(1,'rgba(0,0,0,0)');
-      x.fillStyle = g; x.fillRect(0,0,64,64);
-      return new THREE.CanvasTexture(c);
-    })();
-
     const pos = [];
+    const states = [];
+    const phases = [];
     works.forEach((n, i) => {
       const y = Math.max(-H, Math.min(H, n.t)) * 0.92;
-      const r = Math.abs(y) * 0.62 || 0.4;
-      const a = (i * 2.399) % TAU;                   // golden angle, keeps them apart
+      const r = (Math.abs(y) * 0.62 || 0.4) * (n.radial ?? 1);
+      const a = n.angle ?? ((i * 2.399) % TAU);
       pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+      states.push(n.status === 'ongoing' ? 1 : n.status === 'planned' ? 2 : 0);
+      phases.push(((i * 0.61803398875) % 1) * TAU);
     });
     const pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const points = new THREE.Points(pg, new THREE.PointsMaterial({
-      size: 0.42, map: disc, color: 0x000000, transparent: true,
-      depthWrite: false, sizeAttenuation: true,
-    }));
+    // Each work is a temporal node: completed nodes glow steadily, ongoing
+    // nodes breathe gently, and planned nodes remain quieter and more distant.
+    const glow = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { t: { value: 0 }, size: { value: 7 * renderer.getPixelRatio() * 26 } },
+      vertexShader: `
+        uniform float size, t;
+        attribute float p, state, phase;
+        varying float q, vState, vPulse;
+        void main() {
+          q = p;
+          vState = state;
+          float pulse = sin(t * (state < 1.5 ? 1.15 : 0.72) + phase);
+          vPulse = pulse;
+          float breathing = state < 0.5 ? 1.0 : state < 1.5 ? 0.88 + 0.12 * pulse : 0.82 + 0.08 * pulse;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = size * breathing / -mv.z;
+        }`,
+      fragmentShader: `
+        uniform float t;
+        varying float q, vState, vPulse;
+        void main() {
+          float d = length(gl_PointCoord - 0.5) * 2.0;
+          if (d > 1.0) discard;
+          vec3 c = 0.5 + 0.5 * cos(6.2832 * (q + 0.02 * t + vec3(0.0, 0.33, 0.67)));
+          float core = exp(-d * d * 14.0);
+          float soft = exp(-d * d * 3.5) * 0.35;
+          float intensity = vState < 0.5 ? 0.78 : vState < 1.5 ? 0.88 + 0.12 * vPulse : 0.48 + 0.08 * vPulse;
+          float alpha = (core + soft) * intensity;
+          gl_FragColor = vec4(mix(c * 0.9, vec3(1.0), core * 0.25), alpha);
+        }`,
+    });
+    pg.setAttribute('p', new THREE.Float32BufferAttribute(works.map((_, i) => i / Math.max(1, works.length)), 1));
+    pg.setAttribute('state', new THREE.Float32BufferAttribute(states, 1));
+    pg.setAttribute('phase', new THREE.Float32BufferAttribute(phases, 1));
+    const points = new THREE.Points(pg, glow);
     root.add(points);
 
     // --- invisible click target over each cone surface ---
@@ -111,9 +136,11 @@ const { works = [], href = '#index' } = Astro.props;
     });
 
     // --- interaction: drag to orbit, hover to label, click to open ------
-    let az = 0.6, el = 0.24, drag = null, moved = 0, hover = null, onCone = false;
+    let az = 0.6, el = 0.24, drag = null, moved = 0, hover = null, onCone = false, pinned = -1;
+    // another part of the page (the works list) can point at a work by its href
+    addEventListener('work-point', (e) => (pinned = works.findIndex((w) => w.href === e.detail)));
     const ray = new THREE.Raycaster();
-    ray.params.Points.threshold = 0.45;
+    ray.params.Points.threshold = 0.3;
     const ptr = new THREE.Vector2(-9, -9);
     const at = new THREE.Vector3();
 
@@ -152,8 +179,14 @@ const { works = [], href = '#index' } = Astro.props;
       requestAnimationFrame(tick);
       if (!visible) return;
       if (!drag && !still) az += 0.0009;
+      if (!still) mat.uniforms.t.value = glow.uniforms.t.value = performance.now() / 1000;
+      // wind: hovering blows the grains apart; pressing without dragging draws them in
+      const over = ptr.x > -2, aim = !over ? 0 : drag && moved < 6 ? -0.012 : 0.022;
+      mat.uniforms.push.value += (aim - mat.uniforms.push.value) * 0.08;
+      mat.uniforms.mouse.value.copy(ptr);
+      mat.uniforms.aspect.value = canvas.clientWidth / canvas.clientHeight;
 
-      const d = 21;
+      const d = 26;
       cam.position.set(
         Math.cos(az) * Math.cos(el) * d,
         Math.sin(el) * d + 0.6,
@@ -163,8 +196,9 @@ const { works = [], href = '#index' } = Astro.props;
 
       ray.setFromCamera(ptr, cam);
       const hit = ray.intersectObject(points)[0];
-      const node = hit ? works[hit.index] : null;
-      if (hit) at.fromArray(pos, hit.index * 3);
+      const k = hit ? hit.index : pinned;
+      const node = k >= 0 ? works[k] : null;
+      if (node) at.fromArray(pos, k * 3);
 
       onCone = !node && ray.intersectObjects(shells).length > 0;
       if (node !== hover) {
@@ -172,15 +206,15 @@ const { works = [], href = '#index' } = Astro.props;
         if (node) {
           tag.href = node.href;
           tag.querySelector('b').textContent = node.title;
-          tag.querySelector('i').textContent = node.meta;
         }
         tag.classList.toggle('on', !!node);
+        ring.classList.toggle('on', !!node);
       }
       canvas.style.cursor = node || onCone ? 'pointer' : 'grab';
       if (hover) {
         const v = at.clone().project(cam);
-        tag.style.left = `${(v.x * 0.5 + 0.5) * 100}%`;
-        tag.style.top = `${(-v.y * 0.5 + 0.5) * 100}%`;
+        tag.style.left = ring.style.left = `${(v.x * 0.5 + 0.5) * 100}%`;
+        tag.style.top = ring.style.top = `${(-v.y * 0.5 + 0.5) * 100}%`;
       }
       renderer.render(scene, cam);
     };
@@ -194,14 +228,22 @@ const { works = [], href = '#index' } = Astro.props;
   .spacetime { position: absolute; inset: 0 32% 0 0; }
   .spacetime canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 
+  /* the label floats beside the point: no box, just text lifted off the cloud */
   .tag {
-    position: absolute; transform: translate(-50%, -140%);
-    display: none; padding: 6px 10px; background: var(--field);
-    border: 1px solid var(--rule); color: var(--ink); white-space: nowrap;
+    position: absolute; transform: translate(18px, -50%); display: none;
+    color: var(--ink); white-space: nowrap; text-shadow: 0 0 4px #fff, 0 0 10px #fff;
   }
   .tag.on { display: block; }
-  .tag b { display: block; font-weight: 400; font-size: 14px; }
-  .tag i { font-style: normal; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .tag b { display: block; font-weight: 400; font-size: 13px; letter-spacing: .01em; }
+  /* a white halo round the pointed-at work */
+  .ring {
+    position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+    display: none; pointer-events: none;
+    background: radial-gradient(circle, transparent 38%, rgba(255, 255, 255, .95) 50%, rgba(255, 255, 255, 0) 66%);
+    box-shadow: 0 0 10px rgba(74, 62, 208, .18);
+  }
+  .ring.on { display: block; }
+
 
   @media (max-width: 720px) { .spacetime { inset: 0 0 42% 0; } }
 

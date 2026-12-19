@@ -1,32 +1,51 @@
 ---
-// Index of works. Hovering a row fades that work's cover up behind the page —
-// tuning through the list rather than scanning a grid of thumbnails.
-const { works } = Astro.props;
+// Index of works as a readout of the light cone beside it. Each row: index, title, year. Future work above a "now" line,
+// finished work below; a dotted trace under each row is as long as its distance from
+// now. Pointing at a row marks that work on the cone and shows its cover behind the page.
+const { works, nodes } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const p = (s = '') => `${base}/${s.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
+const asset = (src) => `${base}/${src.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
+const at = Object.fromEntries(nodes.map((n) => [n.id, n]));
+const next = works.filter((w) => w.data.status !== 'done');
+const past = works.filter((w) => w.data.status === 'done');
+const tag = (w) => [w.data.year, w.data.status === 'done' && w.data.section].filter(Boolean).join(' · ');
+const thumb = (w) => w.data.cover || w.data.gallery?.[0] || null;
+const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const row = (w, i) => ({ w, n: at[w.id], i: String(i + 1).padStart(2, '0') });
+const byT = (a, b) => at[b.id].t - at[a.id].t; // top of the list is furthest in the future
+const rows = [...next.sort(byT).map(row), ...past.sort(byT).map((w, i) => row(w, i + next.length))];
 ---
 
-<ul class="dial">
-  {works.map((w) => (
-    <li>
-      <a href={p(`projects/${w.id}/`)} data-work={w.id}>
-        <span class="year">{w.data.year}</span>
-        <span class="name">{w.data.title}</span>
-        <span class="sect">{w.data.section}</span>
-      </a>
-    </li>
+<ol class="readout">
+  {rows.map(({ w, n, i }, k) => (
+    <>
+      {k === next.length && <li class="now" aria-hidden="true"><span>now · {today}</span></li>}
+      <li>
+        <a class="work-card" href={n.href} data-work={w.id} style={`--w:${Math.min(100, 4 + Math.abs(n.t) * 10.5)}%`}>
+          <span class="work-index">{i}</span>
+          {thumb(w) && <img class="work-thumb" src={asset(thumb(w))} alt="" loading="lazy" />}
+          <span class="work-copy">
+            <span class="name">{w.data.title}</span>
+            <span class="tag">{tag(w)}</span>
+          </span>
+          <span class="work-arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    </>
   ))}
-</ul>
+</ol>
 
 <script>
+  // pointing at a row fades that work's cover up behind the page
   const imgs = document.querySelectorAll('.backdrop img');
-  const lit = (id) => imgs.forEach((i) => i.classList.toggle('lit', i.dataset.for === id));
-  document.querySelectorAll('.dial a').forEach((a) => {
-    const on = () => lit(a.dataset.work);
-    const off = () => lit('');
+  document.querySelectorAll('.readout a').forEach((a) => {
+    const say = (id) => imgs.forEach((i) => i.classList.toggle('lit', i.dataset.for === id));
+    const on = () => say(a.dataset.work);
+    const off = () => say('');
     a.addEventListener('pointerenter', on);
     a.addEventListener('focus', on);
     a.addEventListener('pointerleave', off);
     a.addEventListener('blur', off);
   });
 </script>
+

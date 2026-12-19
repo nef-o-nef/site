@@ -2,56 +2,56 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 
-const now = new Date();
-const all = (await getCollection('events', (e) => !e.data.draft));
-const over = (e) => (e.data.endDate ?? e.data.date) < now;
+const base = import.meta.env.BASE_URL;
+const p = (s = '') => `${base}/${s.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
 
-const upcoming = all.filter((e) => !over(e)).sort((a, b) => a.data.date - b.data.date);
-const past = all.filter(over).sort((a, b) => b.data.date - a.data.date);
+const now = new Date();
+const all = await getCollection('events', (e) => !e.data.draft);
+const isPast = (e) => (e.data.endDate ?? e.data.date) < now;
+// Put the next event first; keep the most recent past event at the top of PAST.
+const upcoming = all.filter((e) => !isPast(e)).sort((a, b) => a.data.date - b.data.date);
+const past = all.filter(isPast).sort((a, b) => b.data.date - a.data.date);
 
 const day = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-const yr = (d) => d.getFullYear();
+const tag = (e) => [e.data.date.getFullYear(), `${e.data.venue}, ${e.data.city}`, e.data.with && `with ${e.data.with}`, e.data.kind].filter(Boolean).join(' · ');
 ---
 
 <Base title="Events">
-  {upcoming.length === 0 && <p class="lede">Nothing scheduled at the moment.</p>}
+  <div class="events-index">
+    <section class="events-section" aria-labelledby="upcoming-heading">
+      <h2 class="events-label" id="upcoming-heading">UPCOMING</h2>
+      {upcoming.length ? (
+        <ol class="readout events-readout">
+          {upcoming.map((e) => (
+            <li>
+              <a class="row" href={p(`events/${e.id}/`)}>
+                <span class="i">{day(e.data.date)}</span>
+                <span class="name">{e.data.title}</span>
+                <span class="tag">{tag(e)}</span>
+                <span class="event-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : <p class="events-empty">No upcoming events at the moment.</p>}
+    </section>
 
-  {upcoming.length > 0 && (
-    <>
-      <h2 class="eyebrow">Upcoming</h2>
-      <ul class="events">
-        {upcoming.map((e) => (
-          <li>
-            <span class="date">{day(e.data.date)}<i>{yr(e.data.date)}</i></span>
-            <span class="body">
-              <span class="title">
-                {e.data.link ? <a href={e.data.link}>{e.data.title}</a> : e.data.title}
-              </span>
-              <span class="place">{e.data.venue}, {e.data.city}</span>
-              {e.data.with && <span class="place">with {e.data.with}</span>}
-            </span>
-            {e.data.kind && <span class="kind">{e.data.kind}</span>}
-          </li>
-        ))}
-      </ul>
-    </>
-  )}
-
-  {past.length > 0 && (
-    <>
-      <h2 class="eyebrow">Past</h2>
-      <ul class="events past">
-        {past.map((e) => (
-          <li>
-            <span class="date">{day(e.data.date)}<i>{yr(e.data.date)}</i></span>
-            <span class="body">
-              <span class="title">{e.data.title}</span>
-              <span class="place">{e.data.venue}, {e.data.city}</span>
-            </span>
-            {e.data.kind && <span class="kind">{e.data.kind}</span>}
-          </li>
-        ))}
-      </ul>
-    </>
-  )}
+    <section class="events-section events-past" aria-labelledby="past-heading">
+      <h2 class="events-label" id="past-heading">PAST</h2>
+      {past.length ? (
+        <ol class="readout events-readout">
+          {past.map((e) => (
+            <li>
+              <a class="row" href={p(`events/${e.id}/`)}>
+                <span class="i">{day(e.data.date)}</span>
+                <span class="name">{e.data.title}</span>
+                <span class="tag">{tag(e)}</span>
+                <span class="event-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : <p class="events-empty">Past events will appear here.</p>}
+    </section>
+  </div>
 </Base>

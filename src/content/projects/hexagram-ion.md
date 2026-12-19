@@ -1,5 +1,5 @@
 ---
-title: "烛显星 Hexagram Ion (2021)"
+title: "燭顯星 Hexagram Ion (2021)"
 year: 2021
 section: "Projects"
 summary: ''

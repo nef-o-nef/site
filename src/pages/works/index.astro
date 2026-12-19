@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Dial from '../../components/Dial.astro';
+import { place } from '../../components/works.js';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
+const p = (s = '') => `${base}/${s.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
+const rank = { planned: 0, ongoing: 1, done: 2 };
+const projects = (await getCollection('projects', (e) => !e.data.draft))
+  .sort((a, b) => rank[a.data.status] - rank[b.data.status] || b.data.year - a.data.year);
+const nodes = place(projects, (w) => p(`works/${w.id}/`));
+// Echo of Sun Lyre and Hexagram Ion use their designated cover images.
+const big = (w) => ['echo-of-sun-lyre', 'hexagram-ion'].includes(w.id)
+  ? w.data.cover
+  : (w.data.gallery.find((g) => /\.(jpe?g|png|webp)$/i.test(g)) ?? w.data.cover);
+const covers = projects.filter((w) => big(w)).map((w) => ({ id: w.id, src: big(w) }));
+---
+
+<Base title="Works" covers={covers}>
+  <Dial works={projects} nodes={nodes} />
+</Base>

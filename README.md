@@ -1,6 +1,6 @@
 # nefo.cc
 
-Astro static site. Four sections: Projects, Events, Diary, About.
+Astro static site. Sections: Projects, Events, About.
 The 13 works recovered from the old PbootCMS install live in `projects/`.
 
 ## Run locally
@@ -48,6 +48,10 @@ Set `draft: true` to keep something out of the built site.
     ---
 
     Body text. Two spaces at the end of a line force a hard break.
+
+Add `status: "ongoing"` or `status: "planned"` for work and research still in
+progress: it moves from the past (lower) cone to the future (upper) cone on the
+home page. Leave it out for finished work.
 
 Images go in `public/images/<slug>/`. Anything ending `.mp4` renders as a silent
 autoplay loop; everything else as an image. Resize to ~1600px before committing —
