@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nef-o-nef.github.io/site/sitemap-index.xml

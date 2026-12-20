@@ -47,13 +47,12 @@ const figs = {
     // a house with a smoking chimney, the light cone on the peak, an antenna, the halo and the sun
     const h = (k) => Math.abs(Math.sin(k * 127.1) * 43758.5) % 1, G = -0.35, Z = 0.15;
     const ridge = (z, s) => [[-0.95, 0], [-0.8, 0.28], [-0.72, 0.18], [-0.5, 0.42], [-0.38, 0.62], [-0.22, 0.36], [-0.05, 0.48], [0.12, 0.3], [0.32, 0.95], [0.48, 0.45], [0.62, 0.58], [0.78, 0.2], [0.9, 0.32], [0.95, 0]].map(([x, v]) => [x, G + v * 0.8 * s, z]);
-    const under = (z, s) => range(40, (u) => { const x = -0.95 + 1.9 * u, i = Math.round(u * 40), e = 1 - Math.abs(x) / 0.95;
-      return [x + (0.006 + 0.008 * m.h) * Math.sin(t * 2 + i), 0.02 * s * Math.sin(t * 1.6 - x * 6) + G - 0.05 - (i % 2 ? (0.05 + 0.2 * h(i)) * e * s : 0.01) - 0.75 * s * Math.exp(-(((x - 0.02) / 0.05) ** 2)), z]; });
+    // the reflection: the ridge mirrored in the lake, a little shorter, trembling with the water
+    const under = (z, s) => ridge(z, s).flatMap((p, i, r) => i ? range(8, (u) => { const q = r[i - 1], x = q[0] + (p[0] - q[0]) * u, y = q[1] + (p[1] - q[1]) * u, d = (y - G) * 0.78;
+      return [x + (0.008 + 0.01 * m.h) * Math.sin(t * 1.8 + d * 30), G - 0.04 - d + 0.012 * Math.sin(t * 1.6 - x * 7), z]; }) : []);
     const ground = range(160, (u) => [Math.cos(u * TAU) * 0.95, G, Math.sin(u * TAU) * 0.45]);
-    // the lake: its surface rises and falls in waves, and rings spread out from the middle
+    // the lake: its surface rises and falls in small waves
     const water = range(160, (u) => { const g = u * TAU; return [Math.cos(g) * 0.7, G - 0.03 + (0.018 + 0.015 * m.h) * Math.sin(6 * g - t * 1.6), Math.sin(g) * 0.3]; });
-    const ripples = [0, 1, 2].map((k) => { const f = (t * 0.12 + k / 3) % 1, r = 0.08 + 0.62 * f;
-      return range(90, (u) => { const g = u * TAU; return [0.02 + Math.cos(g) * r, G - 0.06 + Math.sin(g) * r * 0.13 + 0.008 * Math.sin(5 * g + t * 2), 0.3]; }); });
     // the house: body, roof with eaves, round window with a cross, arched door, chimney with smoke
     const hx = -0.08, hz = Z + 0.4, k = 2.1, H = (pts) => pts.map(([x, y]) => [hx + x * k, G + y * k, hz]);
     const arc = (cx, cy, r, a0, a1, n = 16) => range(n, (u) => { const a = a0 + (a1 - a0) * u; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
@@ -71,9 +70,9 @@ const figs = {
     const events = range(6, (q) => { const g = q * TAU + t * 0.1, R = 0.64 + 0.1 * m.h + 0.03 * Math.sin(t + q * 20); return [hc[0] + Math.cos(g) * R, hc[1] + 0.03 * Math.sin(t * 1.3 + q * 9), hc[2] + Math.sin(g) * R]; }).slice(1);
     const sun = [0.1, 1.45, 0], rays = range(7, (q) => { const g = q * TAU + t * 0.2; return [[sun[0] + Math.cos(g) * 0.07, sun[1] + Math.sin(g) * 0.07, 0], [sun[0] + Math.cos(g) * (0.12 + 0.06 * m.h), sun[1] + Math.sin(g) * (0.12 + 0.06 * m.h), 0]]; }).slice(1);
     return { a: 0.3 * Math.sin(t * 0.12), tilt: 0.15,
-      lines: [ridge(Z, 1), ridge(-0.2, 0.6), under(Z, 1), under(-0.2, 0.5), ground, water, ...house, ...cone, antenna, halo, ...rays, ...ripples],
+      lines: [ridge(Z, 1), ridge(-0.2, 0.6), under(Z, 1), under(-0.2, 0.6), ground, water, ...house, ...cone, antenna, halo, ...rays],
       dots: [c, antenna[1], sun, ...events, ...smoke],
-      tint: [[-0.1, -8], [0.35, 10], '25, 135, 175', '110, 185, 210', [0.25, 15], [0.15, 160], ...house.map(() => [-0.3, -12]), ...cone.map(() => [0.05, -25]), [-0.1, 0], [0.3, 25], ...rays.map(() => [0.2, 30]), '70, 165, 200', '110, 190, 220', '150, 210, 230'],
+      tint: [[-0.1, -8], [0.35, 10], '25, 135, 175', '110, 185, 210', [0.25, 15], [0.15, 160], ...house.map(() => [-0.3, -12]), ...cone.map(() => [0.05, -25]), [-0.1, 0], [0.3, 25], ...rays.map(() => [0.2, 30])],
       dotTints: [[0, -25], [-0.1, 0], [0.2, 30], ...events.map((_, i) => ['255, 120, 140', '255, 190, 60', '120, 220, 140', '90, 170, 255', '180, 120, 255', '255, 130, 220'][i % 6]), ...smoke.map(() => [0.45, 0])] };
   }, 1.0, 1.45, 0.2],
 
@@ -88,11 +87,9 @@ const figs = {
       const top = mix(top0, step(top0)) + 0.08 * Math.sin(t * 1.5 + k) * (1 - qz) + 0.45 * m.h * (0.5 + 0.5 * Math.cos(g - t * 0.2 - Math.atan2(m.y, m.x)));
       const foot = mix(foot0, step(foot0)) + 0.07 * Math.sin(t * 1.2 + k * 2) * (1 - qz);
       return [[Math.cos(g) * R, foot, Math.sin(g) * R], [Math.cos(g) * R, top, Math.sin(g) * R]]; });
-    // a decagon, one corner for each pillar's direction
-    const ring = range(10, (u) => [Math.cos(u * TAU + 0.3) * 1.1, -0.35, Math.sin(u * TAU + 0.3) * 1.1]);
     const hue = (k) => (h(k + 11) - 0.5) * 120, light = (k) => (h(k + 13) - 0.5) * 0.7;
-    return { a: t * 0.2, tilt: 0.22, lines: [...oct(0.38, 0.5, t * 0.5), ...oct(0.2, 0.28, -t), ring, [[0, -1.3, 0], [0, 1, 0]], ...ants], dots: ants.flatMap((l) => l),
-      tint: [...Array(9).fill([-0.15, 0]), ...Array(9).fill([0.3, -18]), [0.35, 22], [0.2, 0], ...ants.map((_, k) => [light(k), hue(k)])],
+    return { a: t * 0.2, tilt: 0.22, lines: [...oct(0.38, 0.5, t * 0.5), ...oct(0.2, 0.28, -t), ...ants], dots: ants.flatMap((l) => l),
+      tint: [...Array(9).fill([-0.15, 0]), ...Array(9).fill([0.3, -18]), ...ants.map((_, k) => [light(k), hue(k)])],
       dotTints: ants.flatMap((_, k) => [[light(k) - 0.1, hue(k)], [light(k) + 0.2, hue(k)]]) };
   }, 1.15, 1.2, -0.15],
 

@@ -53,7 +53,8 @@ const { works = [], href = '#index' } = Astro.props;
     // --- light cone as an electron cloud: grains scattered around the cone surface,
     // thicker toward the rims, with a faint haze inside. The GPU turns and jitters them:
     // future and past spin opposite ways, the narrow waist faster than the rims.
-    const N = 120000, P = new Float32Array(N * 3), S = new Float32Array(N);
+    // small screens: more, finer, lighter grains, so the cone does not turn dark and coarse
+    const small = canvas.clientWidth < 700, N = small ? 160000 : 120000, P = new Float32Array(N * 3), S = new Float32Array(N);
     const gauss = () => Math.random() + Math.random() + Math.random() - 1.5;
     for (let i = 0; i < N; i++) {
       const y = (Math.random() < 0.5 ? 1 : -1) * H * Math.sqrt(Math.random()), r0 = Math.abs(y) * 0.62;
@@ -67,7 +68,7 @@ const { works = [], href = '#index' } = Astro.props;
     const cg = new THREE.BufferGeometry();
     cg.setAttribute('position', new THREE.BufferAttribute(P, 3));
     cg.setAttribute('s', new THREE.BufferAttribute(S, 1));
-    const mat = ink(THREE, { size: 1.85 * renderer.getPixelRatio() * 26, cone: true, jitter: 0.035, alpha: 0.28 });
+    const mat = ink(THREE, { size: (small ? 1.05 : 1.85) * renderer.getPixelRatio() * 26, cone: true, jitter: 0.035, alpha: small ? 0.2 : 0.28, film: small ? 0.32 : 0.22, bright: small ? 0.9 : 0.78 });
     root.add(new THREE.Points(cg, mat));
 
     // --- works as points on the cone ---
@@ -245,6 +246,6 @@ const { works = [], href = '#index' } = Astro.props;
   .ring.on { display: block; }
 
 
-  @media (max-width: 720px) { .spacetime { inset: 0 0 42% 0; } }
+  @media (max-width: 720px) { .spacetime { inset: 0 18% 30% 0; } }
 
 </style>

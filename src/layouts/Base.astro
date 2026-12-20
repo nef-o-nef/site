@@ -3,7 +3,8 @@ import '@fontsource/syne/400.css';
 import '@fontsource/syne/500.css';
 import '../styles/global.css';
 
-const { title, description = 'Nefo — sound, installation, and instruments.', covers = [] } = Astro.props;
+const ogImage = new URL(`${import.meta.env.BASE_URL}/images/about/00.jpg`.replace(/\/{2,}/g, '/'), Astro.site);
+const { title, description = 'Nefo Zhang (张曼琦) is a sound artist, experimental musician and instrument builder based in Amsterdam: live electronics, sound installation, spatial audio and radio.', covers = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const p = (s = '') => `${base}/${s.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
 const here = Astro.url.pathname;
@@ -31,9 +32,24 @@ const tint = (i) => hue[i.href.slice(p().length)];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} — nefo` : 'nefo'}</title>
+    <title>{title ? `${title} — Nefo Zhang` : 'Nefo Zhang 张曼琦 — sound artist'}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={title ? `${title} — Nefo Zhang` : 'Nefo Zhang 张曼琦'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content="website" />
+    <!-- tells search engines who this site is about, so a search for the name can find it -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Person',
+      name: 'Nefo Zhang', alternateName: ['张曼琦', 'nefo'],
+      jobTitle: 'Sound artist, experimental musician and instrument builder',
+      url: new URL(import.meta.env.BASE_URL, Astro.site).href,
+      email: 'mailto:nefozhang@gmail.com',
+      sameAs: ['https://instagram.com/__nefo._'],
+    })} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai:wght@300;400;700&display=swap" rel="stylesheet" />
@@ -65,10 +81,9 @@ const tint = (i) => hue[i.href.slice(p().length)];
           const c = i.key ? hue.home : tint(i);
           const on = i.key ? here === p() : here.startsWith(i.href);
           return (
-            <a class="cell" href={i.href} aria-current={on ? 'page' : undefined}>
+            <a class="cell" href={i.href} aria-current={on ? 'page' : undefined} style={`--hue: ${c[0]}`}>
               <canvas class="main" data-figure={i.fig} data-color={c[0]} aria-hidden="true"></canvas>
-              <span class="label">{i.label}</span>
-              <span class="more" aria-hidden="true">{i.more.map((f, k) => <canvas data-figure={f} data-color={c[k + 1]}></canvas>)}</span>
+              <span class="caption"><span class="label">{i.label}</span><span class="more" aria-hidden="true">{i.more.map((f, k) => <canvas data-figure={f} data-color={c[k + 1]}></canvas>)}</span></span>
             </a>
           );
         })}
