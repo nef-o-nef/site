@@ -50,8 +50,10 @@ const figs = {
     const under = (z, s) => range(40, (u) => { const x = -0.95 + 1.9 * u, i = Math.round(u * 40), e = 1 - Math.abs(x) / 0.95;
       return [x + (0.006 + 0.008 * m.h) * Math.sin(t * 2 + i), 0.02 * s * Math.sin(t * 1.6 - x * 6) + G - 0.05 - (i % 2 ? (0.05 + 0.2 * h(i)) * e * s : 0.01) - 0.75 * s * Math.exp(-(((x - 0.02) / 0.05) ** 2)), z]; });
     const ground = range(160, (u) => [Math.cos(u * TAU) * 0.95, G, Math.sin(u * TAU) * 0.45]);
-    // the lake: its surface rises and falls in small waves
+    // the lake: its surface rises and falls in waves, and rings spread out from the middle
     const water = range(160, (u) => { const g = u * TAU; return [Math.cos(g) * 0.7, G - 0.03 + (0.018 + 0.015 * m.h) * Math.sin(6 * g - t * 1.6), Math.sin(g) * 0.3]; });
+    const ripples = [0, 1, 2].map((k) => { const f = (t * 0.12 + k / 3) % 1, r = 0.08 + 0.62 * f;
+      return range(90, (u) => { const g = u * TAU; return [0.02 + Math.cos(g) * r, G - 0.06 + Math.sin(g) * r * 0.13 + 0.008 * Math.sin(5 * g + t * 2), 0.3]; }); });
     // the house: body, roof with eaves, round window with a cross, arched door, chimney with smoke
     const hx = -0.08, hz = Z + 0.4, k = 2.1, H = (pts) => pts.map(([x, y]) => [hx + x * k, G + y * k, hz]);
     const arc = (cx, cy, r, a0, a1, n = 16) => range(n, (u) => { const a = a0 + (a1 - a0) * u; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
@@ -69,9 +71,9 @@ const figs = {
     const events = range(6, (q) => { const g = q * TAU + t * 0.1, R = 0.64 + 0.1 * m.h + 0.03 * Math.sin(t + q * 20); return [hc[0] + Math.cos(g) * R, hc[1] + 0.03 * Math.sin(t * 1.3 + q * 9), hc[2] + Math.sin(g) * R]; }).slice(1);
     const sun = [0.1, 1.45, 0], rays = range(7, (q) => { const g = q * TAU + t * 0.2; return [[sun[0] + Math.cos(g) * 0.07, sun[1] + Math.sin(g) * 0.07, 0], [sun[0] + Math.cos(g) * (0.12 + 0.06 * m.h), sun[1] + Math.sin(g) * (0.12 + 0.06 * m.h), 0]]; }).slice(1);
     return { a: 0.3 * Math.sin(t * 0.12), tilt: 0.15,
-      lines: [ridge(Z, 1), ridge(-0.2, 0.6), under(Z, 1), under(-0.2, 0.5), ground, water, ...house, ...cone, antenna, halo, ...rays],
+      lines: [ridge(Z, 1), ridge(-0.2, 0.6), under(Z, 1), under(-0.2, 0.5), ground, water, ...house, ...cone, antenna, halo, ...rays, ...ripples],
       dots: [c, antenna[1], sun, ...events, ...smoke],
-      tint: [[-0.1, -8], [0.35, 10], '25, 135, 175', '110, 185, 210', [0.25, 15], [0.15, 160], ...house.map(() => [-0.3, -12]), ...cone.map(() => [0.05, -25]), [-0.1, 0], [0.3, 25], ...rays.map(() => [0.2, 30])],
+      tint: [[-0.1, -8], [0.35, 10], '25, 135, 175', '110, 185, 210', [0.25, 15], [0.15, 160], ...house.map(() => [-0.3, -12]), ...cone.map(() => [0.05, -25]), [-0.1, 0], [0.3, 25], ...rays.map(() => [0.2, 30]), '70, 165, 200', '110, 190, 220', '150, 210, 230'],
       dotTints: [[0, -25], [-0.1, 0], [0.2, 30], ...events.map((_, i) => ['255, 120, 140', '255, 190, 60', '120, 220, 140', '90, 170, 255', '180, 120, 255', '255, 130, 220'][i % 6]), ...smoke.map(() => [0.45, 0])] };
   }, 1.0, 1.45, 0.2],
 
