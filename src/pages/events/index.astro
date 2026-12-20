@@ -17,6 +17,7 @@ const tag = (e) => [e.data.date.getFullYear(), `${e.data.venue}, ${e.data.city}`
 ---
 
 <Base title="Events">
+  <div class="fig-head" aria-hidden="true"><canvas class="half" data-figure="comet" data-color="240, 70, 170"></canvas></div>
   <div class="events-index">
     <section class="events-section" aria-labelledby="upcoming-heading">
       <h2 class="events-label" id="upcoming-heading">UPCOMING</h2>
@@ -54,4 +55,5 @@ const tag = (e) => [e.data.date.getFullYear(), `${e.data.venue}, ${e.data.city}`
       ) : <p class="events-empty">Past events will appear here.</p>}
     </section>
   </div>
+  <div class="fig-foot" aria-hidden="true"><canvas class="wide" data-figure="field" data-color="210, 60, 220"></canvas></div>
 </Base>

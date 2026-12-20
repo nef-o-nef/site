@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import { readFileSync } from 'node:fs';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', (e) => !e.data.draft);
@@ -11,17 +12,37 @@ const { w } = Astro.props;
 const { Content } = await render(w);
 const base = import.meta.env.BASE_URL;
 const p = (s = '') => `${base}/${s.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
-const media = (src) =>
-  src.endsWith('.mp4')
+// portrait photos sit two to a row in the gallery: read a JPEG's size from its header
+const ratio = (src) => {
+  try {
+    const b = readFileSync(`public${src}`);
+    for (let i = 2; i < b.length; ) {
+      const m = b[i + 1], len = b.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xc3) return b.readUInt16BE(i + 5) / b.readUInt16BE(i + 7);
+      i += 2 + len;
+    }
+  } catch {}
+  return 0.66;
+};
+const tall = (src) => ratio(src) > 0.9; // portrait or near-square
+// panoramas stay full width in a staggered gallery
+const shape = (src) => (ratio(src) > 0.9 ? ' class="tall"' : ratio(src) < 0.42 ? ' class="wide"' : '');
+// a gallery entry may carry a caption after a bar: "/images/x/01.jpg | Ripple, metal casting, 2020"
+const media = (entry) => {
+  const [src, cap] = entry.split('|').map((v) => v.trim());
+  const el = src.endsWith('.mp4')
     ? `<video src="${p(src)}" autoplay muted loop playsinline></video>`
-    : `<img src="${p(src)}" alt="" loading="lazy" />`;
+    : `<img src="${p(src)}" alt="${cap ?? ''}" loading="lazy"${shape(src)} />`;
+  return cap ? `<figure${shape(src)}>${el}<figcaption>${cap}</figcaption></figure>` : el;
+};
 ---
 
 <Base title={w.data.title} description={w.data.summary}>
-  <article>
+  <article class={[w.data.compact && 'compact', w.data.small && 'small'].filter(Boolean).join(' ') || undefined}>
     <header class="work-head">
       <h1>{w.data.title}</h1>
       <p class="meta">{w.data.year}{w.data.section ? ` — ${w.data.section}` : ''}</p>
+      {w.data.specs.length > 0 && <ul class="specs">{w.data.specs.map((l) => <li>{l}</li>)}</ul>}
     </header>
 
     {w.data.cover && <div class="plate" set:html={media(w.data.cover)} />}
@@ -29,9 +50,9 @@ const media = (src) =>
     <div class="prose"><Content /></div>
 
     {w.data.gallery.length > 0 && (
-      <div class="gallery" set:html={w.data.gallery.map(media).join('')} />
+      <div class={w.data.grid ? 'gallery masonry' : 'gallery'} set:html={w.data.gallery.map(media).join('')} />
     )}
 
-    <a class="back" href={p('works/')}>← All works</a>
+    <a class="back" href={p('works/')} aria-label="All works">←</a>
   </article>
 </Base>

@@ -1,17 +1,25 @@
 ---
-title: "Stretch the Strings! - Synthesizer Chords (2023)"
+title: "Stretch the Strings! — Synthesizer Chords"
 year: 2023
 section: "Projects"
-summary: ''
+compact: true
+summary: "Four conductive elastic strings across a room play the chords of a synthesizer."
 cover: "/images/stretch-the-strings-synthesizer-chords/cover.jpg"
+specs:
+  - "Interactive sound installation, 2023"
+  - "Conductive elastic strings, op-amps, VCO, VCA, modular synthesizer"
 gallery:
-  - "/images/stretch-the-strings-synthesizer-chords/00.jpg"
+  - "/images/stretch-the-strings-synthesizer-chords/00.jpg | Op-amp circuit, a stretch sensor on each channel: the tension of the space becomes voltage that triggers and modulates the synthesizer"
   - "/images/stretch-the-strings-synthesizer-chords/01.jpg"
-  - "/images/stretch-the-strings-synthesizer-chords/02.jpg"
-  - "/images/stretch-the-strings-synthesizer-chords/03.jpg"
-  - "/images/stretch-the-strings-synthesizer-chords/04.jpg"
+  - "/images/stretch-the-strings-synthesizer-chords/02.jpg | Performance, 2023"
+  - "/images/stretch-the-strings-synthesizer-chords/03.jpg | Playing the strings into the modular synthesizer"
+  - "/images/stretch-the-strings-synthesizer-chords/04.jpg | Synthesizer glove, Teensy"
 ---
 
-Four elastic strings connect to the corners of the space to the synthesizer. These conductive strings will raise the voltage by pulling, with each string triggering the sound of different frequencies - from root, third, fifth, and seventh - stretch to play the sounds and modulate through the synths. The movement also affects the sound wave's envelope - attack, decay, sustain, and release. The sound creates a lively tension with the surrounding space. I want to dive further into the electroacoustic sound and the motion it creates in space.
-
 Compress the space and release the sound, like the energy released through fusion reactions that counteracts gravitational force in the core of the sun.
+
+Four elastic strings run from the corners of the room to a synthesizer. Pulling a string raises its voltage, and each string triggers a different note of a chord: root, third, fifth and seventh. Pull several together and the chord sounds, modulated through the modular synthesizer.
+
+How far and how fast the strings are stretched also shapes each sound's envelope: its attack, decay, sustain and release. The sound holds a lively tension with the space around it, and the body moving through the room becomes part of the instrument.
+
+[Video ↗](https://youtu.be/JC6iKjku7fk)

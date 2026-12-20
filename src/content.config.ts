@@ -13,6 +13,10 @@ const projects = defineCollection({
     cover: z.string().optional(),
     gallery: z.array(z.string()).default([]),
     status: z.enum(['done', 'ongoing', 'planned']).default('done'), // ongoing/planned sit on the future cone
+    compact: z.boolean().default(false), // smaller pictures, for phone photos
+    small: z.boolean().default(false), // smaller still, for low-resolution photos
+    grid: z.boolean().default(false), // many pictures: lay the gallery out in columns
+    specs: z.array(z.string()).default([]), // medium, size, materials: one short line each
     draft: z.boolean().default(false),
   }),
 });
@@ -30,6 +34,7 @@ const events = defineCollection({
     link: z.string().url().optional(),
     cover: z.string().optional(),
     gallery: z.array(z.string()).default([]),
+    compact: z.boolean().default(false), // smaller pictures
     draft: z.boolean().default(false),
   }),
 });

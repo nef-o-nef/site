@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
+import { readFileSync } from 'node:fs';
 
 export async function getStaticPaths() {
   const events = await getCollection('events', (e) => !e.data.draft);
@@ -11,17 +12,32 @@ const { e } = Astro.props;
 const { Content } = await render(e);
 const base = import.meta.env.BASE_URL;
 const p = (s = '') => `${base}/${s.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
+// portrait photos sit two to a row in the gallery: read a JPEG's size from its header
+const ratio = (src) => {
+  try {
+    const b = readFileSync(`public${src}`);
+    for (let i = 2; i < b.length; ) {
+      const m = b[i + 1], len = b.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xc3) return b.readUInt16BE(i + 5) / b.readUInt16BE(i + 7);
+      i += 2 + len;
+    }
+  } catch {}
+  return 0.66;
+};
+const tall = (src) => ratio(src) > 0.9; // portrait or near-square
+// panoramas stay full width in a staggered gallery
+const shape = (src) => (ratio(src) > 0.9 ? ' class="tall"' : ratio(src) < 0.42 ? ' class="wide"' : '');
 const media = (src) =>
   src.endsWith('.mp4')
     ? `<video src="${p(src)}" autoplay muted loop playsinline></video>`
-    : `<img src="${p(src)}" alt="" loading="lazy" />`;
+    : `<img src="${p(src)}" alt="" loading="lazy"${shape(src)} />`;
 const day = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const when = e.data.endDate ? `${day(e.data.date)} – ${day(e.data.endDate)}` : day(e.data.date);
 const meta = [when, `${e.data.venue}, ${e.data.city}`, e.data.with && `with ${e.data.with}`, e.data.kind].filter(Boolean);
 ---
 
 <Base title={e.data.title}>
-  <article>
+  <article class={e.data.compact ? 'compact' : undefined}>
     <header class="work-head">
       <h1>{e.data.title}</h1>
       <p class="meta">{meta.join(' — ')}</p>
@@ -34,6 +50,6 @@ const meta = [when, `${e.data.venue}, ${e.data.city}`, e.data.with && `with ${e.
 
     {e.data.gallery.length > 0 && <div class="gallery" set:html={e.data.gallery.map(media).join('')} />}
 
-    <a class="back" href={p('events/')}>← All events</a>
+    <a class="back" href={p('events/')} aria-label="All events">←</a>
   </article>
 </Base>

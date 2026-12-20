@@ -90,22 +90,36 @@ body.locked .masthead { z-index: 4; } /* keep the icon above the open menu */
 }
 /* display on .menu outranks the browser default for [hidden] — say it again. */
 .menu[hidden] { display: none; }
-.menu nav { display: flex; flex-direction: column; }
-.menu nav a {
-  color: var(--ink); font-size: clamp(32px, 7vw, 68px); line-height: 1.12;
-  letter-spacing: -0.035em; padding: 2px 0; width: max-content;
+.menu { justify-content: center; }
+/* the menu is a row of specimens: each section's symbol is the link, its name a caption */
+.menu nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.menu nav .cell { display: flex; flex-direction: column; align-items: center; color: var(--ink); text-align: center; transition: opacity .35s; }
+.menu nav .main { width: 100%; max-width: 160px; aspect-ratio: 1; display: block; transition: transform .5s cubic-bezier(.2,.7,.3,1); }
+.menu nav .label { font-size: clamp(16px, 1.6vw, 22px); letter-spacing: -0.01em; margin-top: 6px; }
+.menu nav .more { display: flex; justify-content: center; gap: 4px; margin-top: 14px; min-height: 54px; }
+.menu nav .more canvas { width: 48px; height: 40px; display: block; }
+.menu nav .cell[aria-current='page'] .label { color: var(--dim); }
+.menu nav:has(.cell:hover) .cell:not(:hover) { opacity: .3; }
+.menu nav .cell:hover .main { transform: scale(1.08); }
+@media (max-width: 760px) {
+  .menu nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .menu nav .cell:first-child { grid-column: 1 / -1; }
+  .menu nav .cell:first-child .main { max-width: 150px; }
+  .menu nav .main { max-width: 120px; }
+  .menu nav .more { margin-top: 6px; min-height: 0; }
+  .menu nav .more canvas { width: 40px; height: 33px; }
 }
-.menu nav a[aria-current='page'] { color: var(--dim); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .menu nav a { animation: rise .42s cubic-bezier(.2,.7,.3,1) both; }
-  .menu nav a:nth-child(2) { animation-delay: .05s; }
-  .menu nav a:nth-child(3) { animation-delay: .1s; }
-  .menu nav a:nth-child(4) { animation-delay: .15s; }
+  .menu nav .cell { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+  .menu nav .cell:nth-child(2) { animation-delay: .06s; }
+  .menu nav .cell:nth-child(3) { animation-delay: .12s; }
+  .menu nav .cell:nth-child(4) { animation-delay: .18s; }
+  .menu nav .cell:nth-child(5) { animation-delay: .24s; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 }
 
-main { position: relative; z-index: 2; max-width: min(1040px, 100%); margin: 0 auto; }
+main { position: relative; z-index: 2; max-width: min(1080px, 100%); margin: 0 auto; }
 /* Homepage: a stage holding two independent drawings, then the index below it. */
 .stage { position: relative; height: min(78vh, 820px); margin-bottom: var(--s52); }
 @media (max-width: 640px) { .stage { height: 86vh; } }
@@ -144,8 +158,10 @@ main { position: relative; z-index: 2; max-width: min(1040px, 100%); margin: 0 a
 }
 
 /* ---- prose ---- */
-.prose { max-width: var(--measure); font-family: var(--text); font-size: var(--s98); line-height: 1.7; color: #2a2a30; }
-.prose p { margin: 0 0 var(--s32); }
+/* Keep reading measure comfortably narrow, even on a wide desktop screen. */
+.prose { max-width: 64ch; font-family: var(--text); font-size: var(--s98); line-height: 1.8; color: #2a2a30; }
+.prose p { margin: 0 0 1.6em; }
+.prose > :last-child { margin-bottom: 0; }
 .prose em { color: var(--ink); font-style: italic; }
 .prose h2 { font-family: var(--ui); font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin: var(--s52) 0 var(--s1); }
 .prose ul { padding-left: 1.1em; }
@@ -154,7 +170,7 @@ main { position: relative; z-index: 2; max-width: min(1040px, 100%); margin: 0 a
 .lede { max-width: 46ch; font-family: var(--text); font-size: clamp(19px, 2.2vw, 27px); line-height: 1.35; letter-spacing: -0.015em; margin: 0 0 var(--s52); color: var(--ink); }
 
 /* ---- work page ---- */
-.work-head { margin-bottom: var(--s32); }
+.work-head { max-width: 64ch; margin-bottom: clamp(32px, 4vw, 52px); }
 .work-head h1 { font-size: clamp(26px, 4.2vw, 46px); font-weight: 400; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 var(--s98); }
 .work-head .meta { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
 
@@ -163,27 +179,42 @@ main { position: relative; z-index: 2; max-width: min(1040px, 100%); margin: 0 a
    never an arbitrary width that happens to miss every other edge. */
 article {
   display: grid;
-  grid-template-columns:
-    [content-start] min(var(--measure), 100%) [content-end]
-    minmax(0, clamp(0px, 5vw, 5rem)) [popout-end]
-    minmax(0, 1fr) [full-end];
+  grid-template-columns: [content-start] minmax(0, 1fr) [content-end popout-end full-end];
+  row-gap: 0;
 }
 article > * { grid-column: content; }
 
-.plate { grid-column: content-start / popout-end; margin: var(--s32) 0; }
+.plate {
+  grid-column: content-start / popout-end;
+  width: min(100%, 880px);
+  margin: clamp(30px, 4vw, 48px) 0 clamp(38px, 5vw, 60px);
+}
 .plate img, .plate video { display: block; width: 100%; height: auto; background: var(--field); }
 
 .gallery {
   grid-column: content-start / full-end;
   display: grid; gap: clamp(12px, 1.8vw, 22px);
   grid-template-columns: minmax(0, 1fr);
-  margin: var(--s52) 0;
+  width: min(100%, 920px);
+  margin: clamp(42px, 6vw, 72px) 0;
 }
 .gallery img, .gallery video { display: block; width: 100%; height: auto; background: var(--field); }
+.gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.gallery > img.tall, .gallery > figure.tall { grid-column: auto; }
+.gallery figcaption { margin-top: 9px; font-size: 12px; line-height: 1.5; color: var(--dim); }
 
 @media (max-width: 860px) {
   article { display: block; }
+  .work-head, .prose { max-width: 66ch; }
   .plate, .gallery { max-width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .prose { font-size: 15px; line-height: 1.8; }
+  .plate { margin-top: 28px; margin-bottom: 38px; }
+  .gallery { grid-template-columns: minmax(0, 1fr); gap: 24px; margin: 42px 0; }
+  .gallery > img.tall, .gallery > figure.tall { grid-column: 1 / -1; }
 }
 
 .back { display: inline-block; margin-top: var(--s52); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
@@ -204,7 +235,7 @@ main > .eyebrow:first-child { margin-top: 0; }
 
 
 /* text the pointer touches: a slowly drifting grass → neon → yellow-green gradient */
-.masthead .wordmark a:hover, .masthead .top a:hover, .menu nav a:hover,
+.masthead .wordmark a:hover, .masthead .top a:hover, .menu nav .cell:hover .label,
 .readout a:hover .name, .readout a:focus-visible .name, .links a:hover .label,
 .prose a:hover, .spacetime .tag:hover b {
   background: var(--hover-grad) 0 0 / 200% 100%;
@@ -322,4 +353,120 @@ main > .eyebrow:first-child { margin-top: 0; }
 .events-empty { margin: 0; color: var(--dim); font-size: 13px; }
 @media (max-width: 640px) {
   .events-readout .row { grid-template-columns: 4em minmax(0, 1fr) 16px; }
+}
+
+/* a figure from the sketchbook at the head of a section page; multiply keeps its white ground invisible */
+.fig-head { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: center; justify-content: center; margin: 0 0 28px; }
+.fig-head canvas { display: block; height: 110px; }
+.fig-head .row { width: 100%; max-width: 620px; height: 80px; }
+.fig-head .sq { width: 170px; height: 170px; }
+.fig-head .half { width: 220px; }
+.fig-head.stack { flex-direction: column; align-items: flex-start; }
+@media (max-width: 600px) { .fig-head canvas { height: 96px; } .fig-head .sq { width: 120px; height: 120px; } .fig-head .half { width: 46%; } }
+
+/* two images side by side inside text, with a caption under both */
+.prose figure.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0; align-items: center; }
+.prose figure.pair img { width: 100%; height: auto; display: block; }
+.prose figure.pair figcaption { grid-column: 1 / -1; text-align: center; font-size: 12px; color: var(--dim); }
+
+/* a small mark from the sketchbook at the foot of a page */
+.fig-foot { position: relative; z-index: 1; margin: 72px 0 8px; }
+/* pages with a foot mark: main fills the screen, so the mark sits on the last line of the page */
+main:has(> .fig-foot) { display: flex; flex-direction: column; min-height: calc(100svh - var(--foot-top, 236px)); }
+main:has(> .fig-foot) > * { width: 100%; }
+main:has(> .fig-foot) > .fig-foot { margin-top: auto; padding-top: 72px; }
+.fig-foot canvas { display: block; width: 84px; height: 84px; margin: 0 auto; }
+.fig-foot canvas.wide { width: 140px; height: 84px; }
+
+/* a work with small phone photos: keep its pictures modest */
+
+/* a grid of small moving figures inside text, and a single smaller picture */
+.prose figure.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 28px 0; }
+.prose figure.grid4 video { width: 100%; height: auto; display: block; }
+.prose figure.grid4 figcaption, .prose figure.solo figcaption { grid-column: 1 / -1; text-align: center; font-size: 12px; color: var(--dim); margin-top: 6px; }
+.prose figure.solo { margin: 28px 0; }
+.prose figure.solo img { width: 100%; height: auto; display: block; }
+@media (max-width: 600px) { .prose figure.grid4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* a gallery of many pictures, in columns like a contact sheet */
+.gallery.masonry { display: block; columns: 3 200px; column-gap: 12px; }
+.gallery.masonry > * { break-inside: avoid; margin: 0 0 12px; }
+
+/* work pages, after the portfolio: specs and captions in small typewriter type */
+.work-head .specs { list-style: none; margin: 14px 0 0; padding: 0; font-family: 'Courier New', ui-monospace, monospace; font-size: 12px; line-height: 1.5; color: #333; }
+.gallery figure { margin: 0; }
+.gallery figure img, .gallery figure video { display: block; width: 100%; height: auto; }
+.gallery figcaption { font-family: 'Courier New', ui-monospace, monospace; font-size: 11px; color: #555; margin-top: 6px; }
+.gallery > figure.tall { grid-column: auto; }
+.gallery.masonry > figure { break-inside: avoid; margin: 0 0 12px; }
+
+/* the gallery, staggered like the portfolio: wide pictures take turns in width and side,
+   and of two portrait pictures side by side the second sits lower */
+.gallery:not(.masonry) { align-items: start; row-gap: clamp(18px, 3vw, 40px); }
+.gallery:not(.masonry) > :not(.tall):not(.wide):nth-child(3n + 2) { width: 64%; justify-self: end; }
+.gallery:not(.masonry) > :not(.tall):not(.wide):nth-child(3n) { width: 48%; justify-self: start; margin-left: 9%; }
+.gallery:not(.masonry) > .tall + .tall { margin-top: clamp(32px, 7vw, 90px); }
+@media (max-width: 600px) { .gallery:not(.masonry) > :not(.tall):nth-child(n) { width: 100%; margin-left: 0; } }
+
+/* the way back: a bare arrow */
+.back { font-size: 22px; letter-spacing: 0; padding: 6px 10px 6px 0; }
+
+/* a line pulled out of a text, larger, in the site's own face */
+.prose .pull { font-family: var(--ui); font-size: clamp(19px, 2vw, 24px); line-height: 1.35; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 28px; max-width: 30ch; }
+.prose figure.solo.wide, .prose figure.solo { max-width: 100%; }
+
+/* Images are deliberately narrower than the page, leaving calm margins around them. */
+.plate {
+  width: min(100%, 760px);
+  max-width: 760px;
+  margin-left: 0;
+  margin-right: auto;
+}
+.gallery {
+  width: min(100%, 820px);
+  max-width: 820px;
+  margin-left: 0;
+  margin-right: auto;
+  gap: clamp(20px, 2.8vw, 34px);
+}
+.gallery.masonry { column-gap: 18px; }
+.gallery.masonry > * { margin-bottom: 18px; }
+.prose figure { max-width: 720px; }
+.prose figure.solo, .prose figure.solo.wide { max-width: 720px; }
+.prose figure.pair { max-width: 760px; }
+.plate img, .plate video,
+.gallery img, .gallery video,
+.prose figure img, .prose figure video {
+  image-rendering: auto;
+}
+@media (max-width: 600px) {
+  .plate, .gallery, .prose figure,
+  .prose figure.solo, .prose figure.solo.wide { max-width: 100%; }
+}
+
+/* Shared reading column: headings, body text and cover imagery end on the same line. */
+article > .work-head,
+article > .prose,
+article > .plate,
+article > .gallery {
+  width: min(100%, 760px);
+  max-width: 760px;
+  margin-left: 0;
+  margin-right: auto;
+}
+article > .work-head,
+article > .prose {
+  max-width: 760px;
+}
+article > .gallery { width: min(100%, 760px); }
+.prose figure,
+.prose figure.solo,
+.prose figure.solo.wide,
+.prose figure.pair { max-width: 100%; }
+
+@media (max-width: 600px) {
+  article > .work-head,
+  article > .prose,
+  article > .plate,
+  article > .gallery { width: 100%; max-width: 100%; }
 }

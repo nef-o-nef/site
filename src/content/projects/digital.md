@@ -4,6 +4,7 @@ year: 2019
 section: "Projects"
 summary: 'Digital（2019-2023）'
 cover: ""
+grid: true
 gallery:
   - "/images/digital/00.jpg"
   - "/images/digital/01.jpg"

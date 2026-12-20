@@ -18,5 +18,6 @@ const covers = projects.filter((w) => big(w)).map((w) => ({ id: w.id, src: big(w
 ---
 
 <Base title="Works" covers={covers}>
+  <div class="fig-head" aria-hidden="true"><canvas class="row" data-calm data-figure="phases" data-color="255, 70, 90"></canvas></div>
   <Dial works={projects} nodes={nodes} />
 </Base>

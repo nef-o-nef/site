@@ -8,12 +8,22 @@ const base = import.meta.env.BASE_URL;
 const p = (s = '') => `${base}/${s.replace(/^\//, '')}`.replace(/\/{2,}/g, '/');
 const here = Astro.url.pathname;
 
+// in the menu each section is shown by a sketch not already used at the head of its page
 const nav = [
-  { href: p('works/'), label: 'Works' },
-  { href: p('events/'), label: 'Events' },
-  { href: p('links/'), label: 'Links' },
-  { href: p('about/'), label: 'About' },
+  { href: p('works/'), label: 'Works', fig: 'crystal', more: ['planes'] },
+  { href: p('events/'), label: 'Events', fig: 'collide', more: ['emit'] },
+  { href: p('links/'), label: 'Links', fig: 'axes', more: [] },
+  { href: p('about/'), label: 'About', fig: 'standing', more: [] },
 ];
+// the menu as a spectrum: Home and each section get a hue; a section's symbols share it
+const hue = {
+  home: ['255, 150, 40'],
+  'works/': ['255, 70, 90', '255, 110, 60', '255, 60, 140'],
+  'events/': ['210, 60, 220', '170, 70, 255', '240, 70, 170'],
+  'links/': ['60, 120, 255', '0, 165, 240'],
+  'about/': ['0, 180, 170', '40, 195, 120'],
+};
+const tint = (i) => hue[i.href.slice(p().length)];
 ---
 
 <!doctype html>
@@ -51,13 +61,22 @@ const nav = [
 
     <div class="menu" id="menu" hidden>
       <nav>
-        {nav.map((i) => (
-          <a href={i.href} aria-current={here.startsWith(i.href) ? 'page' : undefined}>{i.label}</a>
-        ))}
+        {[{ href: p(), label: 'Home', fig: 'home', more: [], key: 'home' }, ...nav].map((i) => {
+          const c = i.key ? hue.home : tint(i);
+          const on = i.key ? here === p() : here.startsWith(i.href);
+          return (
+            <a class="cell" href={i.href} aria-current={on ? 'page' : undefined}>
+              <canvas class="main" data-figure={i.fig} data-color={c[0]} aria-hidden="true"></canvas>
+              <span class="label">{i.label}</span>
+              <span class="more" aria-hidden="true">{i.more.map((f, k) => <canvas data-figure={f} data-color={c[k + 1]}></canvas>)}</span>
+            </a>
+          );
+        })}
       </nav>
     </div>
 
     <script>
+      import '../components/figures.js';
       const trigger = document.getElementById('trigger');
       const menu = document.getElementById('menu');
       const set = (open) => {
