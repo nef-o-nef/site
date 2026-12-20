@@ -32,11 +32,14 @@ const tint = (i) => hue[i.href.slice(p().length)];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} — Nefo Zhang` : 'Nefo Zhang 张曼琦 — sound artist'}</title>
+    <title>{title ? `${title} — nefo zhang` : 'nefo zhang'}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}/favicon.svg`.replace('//', '/')} type="image/svg+xml" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}/favicon-32.png`.replace('//', '/')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}/apple-touch-icon.png`.replace('//', '/')} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <meta property="og:title" content={title ? `${title} — Nefo Zhang` : 'Nefo Zhang 张曼琦'} />
+    <meta property="og:title" content={title ? `${title} — nefo zhang` : 'nefo zhang'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:image" content={ogImage} />

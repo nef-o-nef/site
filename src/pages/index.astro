@@ -21,5 +21,12 @@ const works = place(projects, (w) => p(`works/${w.id}/`), now);
     <Spacetime works={works} href={p('works/')} />
     <Orbitals />
   </div>
+  <!-- the name in words, so a search for it can find this page; hidden on screen -->
+  <h1 class="who">Nefo Zhang 张曼琦</h1>
 </Base>
+
+<style>
+  /* in the page for search engines and screen readers, but not shown */
+  .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
 
