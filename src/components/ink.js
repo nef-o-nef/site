@@ -4,14 +4,14 @@
 // RADIAL: hue follows distance from the centre instead of angle round the axis.
 // CONE: points spin about the vertical (future and past opposite ways), fade toward
 // the rims and with distance. MORPH: position blends with pB and pC by the weights w.
-export const ink = (THREE, { size, cone = false, morph = false, jitter = 0.05, hue = 0.05, film = 0.22, bright = 0.78, alpha = 0.32, radial = false }) =>
+export const ink = (THREE, { size, cone = false, morph = false, jitter = 0.05, hue = 0.05, film = 0.22, bright = 0.78, alpha = 0.32, radial = false, pale = 0 }) =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     defines: { ...(cone && { CONE: '' }), ...(morph && { MORPH: '' }), ...(radial && { RADIAL: '' }) },
     uniforms: {
       t: { value: 0 }, size: { value: size }, jitter: { value: jitter }, hue: { value: hue }, film: { value: film },
-      bright: { value: bright }, alpha: { value: alpha },
+      bright: { value: bright }, alpha: { value: alpha }, pale: { value: pale },
       w: { value: new THREE.Vector3(1, 0, 0) },
       mouse: { value: new THREE.Vector2(9, 9) }, push: { value: 0 }, aspect: { value: 1 },
     },
@@ -66,11 +66,11 @@ export const ink = (THREE, { size, cone = false, morph = false, jitter = 0.05, h
         #endif
       }`,
     fragmentShader: `
-      uniform float film, bright, alpha; varying float a, h;
+      uniform float film, bright, alpha, pale; varying float a, h;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         vec3 rainbow = 0.5 + 0.5 * cos(6.2832 * (h + vec3(0.0, 0.33, 0.67)));
-        gl_FragColor = vec4(mix(vec3(0.29, 0.243, 0.816), min(rainbow * bright, 1.0), film), alpha * a * smoothstep(0.5, 0.1, d));
+        gl_FragColor = vec4(mix(mix(vec3(0.29, 0.243, 0.816), min(rainbow * bright, 1.0), film), vec3(0.98, 0.97, 1.0), pale), alpha * a * smoothstep(0.5, 0.1, d));
       }`,
   });

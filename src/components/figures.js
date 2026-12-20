@@ -79,14 +79,11 @@ const figs = {
   crystal: [(t, m = { h: 0, x: 0, y: 0 }) => {
     const h = (k) => Math.abs(Math.sin(k * 127.1) * 43758.5) % 1;
     const oct = (r, hh, s) => { const v = range(3, (u) => [Math.cos(u * 1.5 * Math.PI + s) * r, 0.05, Math.sin(u * 1.5 * Math.PI + s) * r]); return [[...v, v[0]], ...v.flatMap((p) => [[[0, 0.05 + hh, 0], p], [[0, 0.05 - hh, 0], p]])]; };
-    // ten pillars round the crystal. Slowly they quantize: each slides out onto its corner of the
-    // decagon and its ends settle onto even steps, then they loosen back to chance
-    const qz = Math.max(0, Math.min(1, 1.6 * (0.5 - 0.5 * Math.cos(t * 0.3)) - 0.3)), mix = (a, b) => a + (b - a) * qz, step = (v) => Math.round(v * 4) / 4;
-    const ants = range(9, (q) => { const k = Math.round(q * 9), g = k * TAU / 10 + 0.3, R = mix(0.55 + 0.35 * h(k), 1.1);
-      const top0 = -0.1 + 0.9 * h(k + 3), foot0 = -0.55 - 0.5 * h(k + 7);
-      const top = mix(top0, step(top0)) + 0.08 * Math.sin(t * 1.5 + k) * (1 - qz) + 0.45 * m.h * (0.5 + 0.5 * Math.cos(g - t * 0.2 - Math.atan2(m.y, m.x)));
-      const foot = mix(foot0, step(foot0)) + 0.07 * Math.sin(t * 1.2 + k * 2) * (1 - qz);
-      return [[Math.cos(g) * R, foot, Math.sin(g) * R], [Math.cos(g) * R, top, Math.sin(g) * R]]; });
+    // ten pillars on a fixed ring, centred on the crystal and shorter than it; their lengths
+    // follow one even wave round the ring (long-short-long), which slowly turns
+    const ants = range(9, (q) => { const k = Math.round(q * 9), g = k * TAU / 10 + 0.3, R = 0.78;
+      const half = 0.1 + 0.16 * (0.5 + 0.5 * Math.cos(2 * g - t * 0.4)) + 0.1 * m.h * (0.5 + 0.5 * Math.cos(g - Math.atan2(m.y, m.x)));
+      return [[Math.cos(g) * R, 0.05 - half, Math.sin(g) * R], [Math.cos(g) * R, 0.05 + half, Math.sin(g) * R]]; });
     const hue = (k) => (h(k + 11) - 0.5) * 120, light = (k) => (h(k + 13) - 0.5) * 0.7;
     return { a: t * 0.2, tilt: 0.22, lines: [...oct(0.38, 0.5, t * 0.5), ...oct(0.2, 0.28, -t), ...ants], dots: ants.flatMap((l) => l),
       tint: [...Array(9).fill([-0.15, 0]), ...Array(9).fill([0.3, -18]), ...ants.map((_, k) => [light(k), hue(k)])],
@@ -230,7 +227,7 @@ const draw = (cv, [fig, hw, hh, oy = 0], t, st = { h: 0, mx: 0.5, my: 0.5, k: 1 
   if (acc.width !== w || acc.height !== h) { acc.width = w; acc.height = h; }
   // the same grains every frame: they move with the figure instead of shimmering
   calm = true; seed = 1;
-  const S0 = Math.min(w / (2 * hw), h / (2 * hh)) * 0.9, px = 1.1 * dpr, core = 0.5 * dpr;
+  const S0 = Math.min(w / (2 * hw), h / (2 * hh)) * 0.9, px = 1.1 * dpr, core = (innerWidth < 720 ? 0.28 : 0.5) * dpr;
   const dens = 260 * Math.min(1.6, Math.max(0.6, S0 / (300 * dpr)));
   const clamp = (v) => Math.max(-1, Math.min(1, v));
   const f = fig(t, { h: st.h, x: clamp((st.mx - 0.5) * 2), y: clamp((0.5 - st.my) * 2) });

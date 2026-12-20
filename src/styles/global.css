@@ -65,7 +65,8 @@ a:hover { color: var(--hover); }
 .masthead .top { display: flex; gap: 28px; margin-left: auto; align-self: center; font-size: 14px; letter-spacing: .04em; }
 .masthead .top a { color: var(--ink); }
 .masthead .top a[aria-current='page'] { color: var(--glow); }
-@media (max-width: 760px) { .masthead .top { display: none; } }
+@media (max-width: 760px) { .masthead .top { gap: 14px; font-size: 13px; letter-spacing: .02em; margin-right: 12px; } }
+@media (max-width: 360px) { .masthead .top { gap: 10px; font-size: 12px; } }
 
 /* ---- menu: a rule that turns into a page ---- */
 .trigger {
@@ -452,4 +453,12 @@ main:has(> .fig-foot) > .fig-foot { margin-top: auto; padding-top: 72px; }
 @media (max-width: 680px) {
   .work-thumb { width: 72px; height: 46px; }
   .readout a.work-card { grid-template-columns: 24px 72px minmax(0, 1fr) 18px; padding: 3px 0; }
+}
+
+/* phone menu: one column to read down, symbol then its name and small sketches */
+@media (max-width: 760px) {
+  .menu nav { grid-template-columns: 1fr; gap: 4px; }
+  .menu nav .cell, .menu nav .cell:first-child { grid-column: 1; flex-direction: row; align-items: center; gap: 14px; text-align: left; }
+  .menu nav .main, .menu nav .cell:first-child .main { width: 68px; max-width: 68px; flex: none; }
+  .menu nav .caption { justify-content: flex-start; margin-top: 0; }
 }

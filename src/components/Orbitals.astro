@@ -44,7 +44,7 @@
     g.setAttribute('pC', new THREE.BufferAttribute(sample((x, y, z, r) => y * (5 * y * y - 3 * r * r) * exp(-r / 4), N, 30), 3));
     g.setAttribute('s', new THREE.BufferAttribute(Float32Array.from({ length: N }, Math.random), 1));
     // finer grains in lighter, brighter colours: many faint points add up to a glow
-    const mat = ink(THREE, { size: 1.5 * renderer.getPixelRatio() * 4.2, morph: true, jitter: 0.008, film: 0.92, bright: 1.15, alpha: 0.2, hue: 1.1, radial: true });
+    const mat = ink(THREE, { size: 1.5 * renderer.getPixelRatio() * 4.2, morph: true, jitter: 0.008, film: 0.92, bright: innerWidth < 720 ? 1.2 : 1.15, alpha: innerWidth < 720 ? 0.3 : 0.2, pale: innerWidth < 720 ? 0.4 : 0, hue: 1.1, radial: true });
     root.add(new THREE.Points(g, mat));
 
     const resize = () => {
@@ -101,6 +101,6 @@
   .orbitals canvas:active { cursor: grabbing; }
 
   @media (max-width: 720px) {
-    .orbitals { right: 0; top: auto; bottom: 0; transform: none; width: 52%; max-width: 260px; }
+    .orbitals { left: 50%; right: auto; top: auto; bottom: 0; transform: translateX(-50%); height: 40%; width: auto; max-width: none; aspect-ratio: 1; }
   }
 </style>
