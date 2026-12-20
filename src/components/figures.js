@@ -82,10 +82,10 @@ const figs = {
     // ten pillars on a fixed ring, centred on the crystal and shorter than it; their lengths
     // follow one even wave round the ring (long-short-long), which slowly turns
     const ants = range(9, (q) => { const k = Math.round(q * 9), g = k * TAU / 10 + 0.3, R = 0.78;
-      const half = 0.1 + 0.16 * (0.5 + 0.5 * Math.cos(2 * g - t * 0.4)) + 0.1 * m.h * (0.5 + 0.5 * Math.cos(g - Math.atan2(m.y, m.x)));
+      const half = 0.16 + 0.34 * (0.5 + 0.5 * Math.cos(2 * g - t * 0.4)) + 0.1 * m.h * (0.5 + 0.5 * Math.cos(g - Math.atan2(m.y, m.x)));
       return [[Math.cos(g) * R, 0.05 - half, Math.sin(g) * R], [Math.cos(g) * R, 0.05 + half, Math.sin(g) * R]]; });
     const hue = (k) => (h(k + 11) - 0.5) * 120, light = (k) => (h(k + 13) - 0.5) * 0.7;
-    return { a: t * 0.2, tilt: 0.22, lines: [...oct(0.38, 0.5, t * 0.5), ...oct(0.2, 0.28, -t), ...ants], dots: ants.flatMap((l) => l),
+    return { a: t * 0.2, tilt: 0.22, lines: [...oct(0.38, 0.72, t * 0.5), ...oct(0.2, 0.4, -t), ...ants], dots: ants.flatMap((l) => l),
       tint: [...Array(9).fill([-0.15, 0]), ...Array(9).fill([0.3, -18]), ...ants.map((_, k) => [light(k), hue(k)])],
       dotTints: ants.flatMap((_, k) => [[light(k) - 0.1, hue(k)], [light(k) + 0.2, hue(k)]]) };
   }, 1.15, 1.2, -0.15],
